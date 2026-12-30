@@ -1,0 +1,193 @@
+From 7c2fadac1bc50f5a4c049179320be5447ed44d36 Mon Sep 17 00:00:00 2001
+From: queenkjuul <queenkjuul@pm.me>
+Date: Sat, 26 Dec 2026 22:20:07 -0600
+Subject: [PATCH 31/32] nvmem: layouts: add Sophgo eFuse FTSN layout driver
+
+Using the same process as is used by U-Boot on some Rockchip boards, use a unique identifier within the board nvmem (in our case, the Function Test Serial Number [FTSN]) to derive a stable MAC address, because these Sophgo SoCs do not have a permanent MAC address written to them at the factory.
+---
+ drivers/nvmem/layouts/Kconfig             |  22 ++++
+ drivers/nvmem/layouts/Makefile            |   1 +
+ drivers/nvmem/layouts/sophgo-efuse-ftsn.c | 128 ++++++++++++++++++++++
+ 3 files changed, 151 insertions(+)
+ create mode 100644 drivers/nvmem/layouts/sophgo-efuse-ftsn.c
+
+diff --git a/drivers/nvmem/layouts/Kconfig b/drivers/nvmem/layouts/Kconfig
+index 5e586dfebe47..7b2a2d98d317 100644
+--- a/drivers/nvmem/layouts/Kconfig
++++ b/drivers/nvmem/layouts/Kconfig
+@@ -26,6 +26,28 @@ config NVMEM_LAYOUT_ONIE_TLV
+ 
+ 	  If unsure, say N.
+ 
++config NVMEM_LAYOUT_SOPHGO_EFUSE_FTSN
++	tristate "Sophgo eFuse FTSN layout support"
++	depends on ARCH_SOPHGO || COMPILE_TEST
++	default NVMEM_SOPHGO_EFUSE
++	select CRYPTO_LIB_SHA256
++	help
++	  Say Y here if you want the kernel to expose a stable MAC address
++	  derived from the Function Test Serial Number (FTSN) stored in 
++	  the eFuse on Sophgo CV1800B/SG2002/SG2000 SoCs. Without this,
++	  the ethernet driver will generate a new random MAC address
++	  on each boot, which is probably not what you want.
++  
++	  Currently 2 stable MAC addresses are generated, so there is
++	  one available for both the Ethernet and the SDIO Wi-Fi on
++	  Milk-V Duo S.
++  
++	  If you are using Ethernet or SDIO Wi-Fi on a 
++	  Sophgo CV1800/SG200x SoC, such as the Milk-V Duo 
++	  or Sipeed LicheeRV Nano, you should say Y.
++  
++	  If unsure, say N.
++
+ config NVMEM_LAYOUT_U_BOOT_ENV
+ 	tristate "U-Boot environment variables layout"
+ 	select CRC32
+diff --git a/drivers/nvmem/layouts/Makefile b/drivers/nvmem/layouts/Makefile
+index dd6c6c70b1a9..fe59b4ad5b77 100644
+--- a/drivers/nvmem/layouts/Makefile
++++ b/drivers/nvmem/layouts/Makefile
+@@ -6,4 +6,5 @@
+ obj-$(CONFIG_NVMEM_LAYOUTS) += fixed-layout.o
+ obj-$(CONFIG_NVMEM_LAYOUT_SL28_VPD) += sl28vpd.o
+ obj-$(CONFIG_NVMEM_LAYOUT_ONIE_TLV) += onie-tlv.o
++obj-$(CONFIG_NVMEM_LAYOUT_SOPHGO_EFUSE_FTSN) += sophgo-efuse-ftsn.o
+ obj-$(CONFIG_NVMEM_LAYOUT_U_BOOT_ENV) += u-boot-env.o
+diff --git a/drivers/nvmem/layouts/sophgo-efuse-ftsn.c b/drivers/nvmem/layouts/sophgo-efuse-ftsn.c
+new file mode 100644
+index 000000000000..989e02732c56
+--- /dev/null
++++ b/drivers/nvmem/layouts/sophgo-efuse-ftsn.c
+@@ -0,0 +1,128 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * NVMEM layout for the FTSN in Sophgo eFuse
++ */
++
++#include <crypto/sha2.h>
++#include <linux/etherdevice.h>
++#include <linux/nvmem-consumer.h>
++#include <linux/nvmem-provider.h>
++#include <linux/of.h>
++
++#define SOPHGO_FTSN_LENGTH 16
++#define SOPHGO_FTSN_OFFSET 4
++#define SOPHGO_MAC_DEV_COUNT 2 // up to eth0 + wlan0 for Duo S
++
++struct sophgo_ftsn_data {
++    u8 mac[SOPHGO_MAC_DEV_COUNT][ETH_ALEN];
++};
++
++static int sophgo_ftsn_mac_pp(void *priv, const char *id, int index, 
++    unsigned int offset, void *buf, size_t bytes)
++{
++    struct sophgo_ftsn_data *data = priv;
++    
++    if (bytes != SOPHGO_FTSN_LENGTH)
++        return -EINVAL;
++
++    if (index < 0 || index >= SOPHGO_MAC_DEV_COUNT)
++        return -EINVAL;
++
++    ether_addr_copy(buf, data->mac[index]);
++    
++    return 0;
++}
++
++static bool sophgo_ftsn_is_empty(u8 *ftsn)
++{
++    for (int i = 0; i < SOPHGO_FTSN_LENGTH; i++) {
++        if (ftsn[i]) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static int sophgo_ftsn_add_cells(struct nvmem_layout *layout)
++{
++    struct sophgo_ftsn_data *data;
++    struct nvmem_device *nvmem = layout->nvmem;
++    struct nvmem_cell_info info = {0};
++    struct device_node *layout_np;
++    u8 mac[ETH_ALEN];
++    u8 ftsn[SOPHGO_FTSN_LENGTH];
++    u8 digest[SHA256_DIGEST_SIZE];
++    int ret;
++
++    ret = nvmem_device_read(nvmem, SOPHGO_FTSN_OFFSET, sizeof(ftsn), ftsn);
++    if (ret != (int)sizeof(ftsn))
++		return -EIO;
++    if (sophgo_ftsn_is_empty(ftsn))
++        return -ENODEV;
++        
++    data = devm_kzalloc(&layout->dev, sizeof(*data), GFP_KERNEL);
++    if (!data)
++        return -ENOMEM;
++
++    for (int i = 0; i < SOPHGO_MAC_DEV_COUNT; i++) {
++        ftsn[SOPHGO_FTSN_LENGTH - 1] += i; /* tickle the last bit so the MACs are unique */
++        sha256(ftsn, sizeof(ftsn), digest);
++        memcpy(mac, digest, ETH_ALEN);
++        mac[0] &= 0xfe; /* clear the multicast bit */
++        mac[0] |= 0x02; /* set the locally administered bit */
++        if (!is_valid_ether_addr(mac))
++            return -EINVAL;
++        ether_addr_copy(data->mac[i], mac);
++    }
++
++    layout_np = of_nvmem_layout_get_container(layout->nvmem);
++    if (!layout_np)
++        return -ENOENT;
++
++    info.name = "mac-address";
++    info.offset = SOPHGO_FTSN_OFFSET;
++    info.raw_len = SOPHGO_FTSN_LENGTH;
++    info.bytes = ETH_ALEN;
++    info.read_post_process = sophgo_ftsn_mac_pp;
++    info.np = of_get_child_by_name(layout_np, info.name);
++    info.priv = data;
++
++    of_node_put(layout_np);
++
++    ret = nvmem_add_one_cell(nvmem, &info);
++    if (ret)
++        of_node_put(info.np);
++
++    return ret;
++}
++
++static int sophgo_ftsn_probe(struct nvmem_layout *layout)
++{
++    layout->add_cells = sophgo_ftsn_add_cells;
++    return nvmem_layout_register(layout);
++}
++
++static void sophgo_ftsn_remove(struct nvmem_layout *layout)
++{
++    nvmem_layout_unregister(layout);
++}
++
++static const struct of_device_id sophgo_ftsn_of_match_table[] = {
++    {
++        .compatible = "sophgo,cv1800b-efuse-ftsn",
++    },
++    {},
++};
++static struct nvmem_layout_driver sophgo_ftsn_layout = {
++    .driver = {
++        .name = "sophgo-efuse-ftsn-layout",
++        .of_match_table = sophgo_ftsn_of_match_table,
++    },
++    .probe = sophgo_ftsn_probe,
++    .remove = sophgo_ftsn_remove,
++};
++module_nvmem_layout_driver(sophgo_ftsn_layout);
++
++MODULE_LICENSE("GPL");
++MODULE_AUTHOR("queenkjuul <queenkjuul@pm.me>");
++MODULE_DESCRIPTION("NVMEM layout driver for the FTSN in Sophgo eFuse");
+-- 
+2.56.1
+

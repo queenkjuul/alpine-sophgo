@@ -1,0 +1,50 @@
+From fe1b4ad3fba1f95230da3d27b0536c60e5dbba38 Mon Sep 17 00:00:00 2001
+From: queenkjuul <queenkjuul@pm.me>
+Date: Sat, 26 Dec 2026 22:21:07 -0600
+Subject: [PATCH 32/32] riscv: dts: sophgo: derive MAC address from eFuse FTSN
+ on Sophgo cv180x
+
+---
+ arch/riscv/boot/dts/sophgo/cv180x.dtsi | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+index baccfb7f0d62..fa84d23199e4 100644
+--- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+@@ -186,7 +186,7 @@ portd: gpio-controller@0 {
+ 			};
+ 		};
+ 
+-    efuse: efuse@3050000 {
++		efuse: efuse@3050000 {
+ 			compatible = "sophgo,cv1800b-efuse";
+ 			reg = <0x3050000 0x1000>;
+ 			#address-cells = <1>;
+@@ -197,7 +197,13 @@ efuse: efuse@3050000 {
+ 			ephy_txitune: ephy-txitune@24 {
+ 					reg = <0x24 0x4>;
+ 			};
+-    };
++			nvmem-layout {
++				compatible = "sophgo,cv1800b-efuse-ftsn";
++				ftsn_mac_address: mac-address {
++					#nvmem-cell-cells = <1>;
++				};
++			};
++		};
+ 
+ 		pwm0: pwm@3060000 {
+ 			compatible = "sophgo,cv1800b-pwm";
+@@ -408,6 +414,8 @@ gmac0: ethernet@4070000 {
+ 			clock-names = "stmmaceth", "ptp_ref";
+ 			interrupts = <SOC_PERIPHERAL_IRQ(15) IRQ_TYPE_LEVEL_HIGH>;
+ 			interrupt-names = "macirq";
++			nvmem-cells = <&ftsn_mac_address 0>;
++			nvmem-cell-names = "mac-address";
+ 			phy-handle = <&internal_ephy>;
+ 			phy-mode = "internal";
+ 			resets = <&rst RST_ETH0>;
+-- 
+2.56.1
+

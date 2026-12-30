@@ -1,0 +1,72 @@
+From 1419bec20fa985a899c66693773b63e473851bfd Mon Sep 17 00:00:00 2001
+From: Hiago De Franco <hfranco@baylibre.com>
+Date: Tue, 17 Nov 2026 09:57:15 -0300
+Subject: [PATCH 12/32] riscv: dts: sophgo: cv180x: add PWM controller nodes
+
+The CV180x/CV181x/SG200x SoCs provide four PWM controller instances at
+0x03060000, 0x03061000, 0x03062000 and 0x03063000.
+
+Add the corresponding nodes to the shared cv180x.dtsi, so that they are
+available to every SoC including it, and keep them disabled by default
+since the boards still need to describe how the outputs are wired.
+
+Signed-off-by: Hiago De Franco <hfranco@baylibre.com>
+Reviewed-by: Chen Wang <chen.wang@linux.dev>
+---
+ arch/riscv/boot/dts/sophgo/cv180x.dtsi | 40 ++++++++++++++++++++++++++
+ 1 file changed, 40 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+index 0d0e5eef37f9..1f0f4adaef30 100644
+--- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+@@ -189,6 +189,46 @@ ephy_txitune: ephy-txitune@24 {
+ 			};
+     };
+ 
++		pwm0: pwm@3060000 {
++			compatible = "sophgo,cv1800b-pwm";
++			reg = <0x3060000 0x1000>;
++			#pwm-cells = <3>;
++			clocks = <&clk CLK_PWM>;
++			clock-names = "apb";
++			resets = <&rst RST_PWM0>;
++			status = "disabled";
++		};
++
++		pwm1: pwm@3061000 {
++			compatible = "sophgo,cv1800b-pwm";
++			reg = <0x3061000 0x1000>;
++			#pwm-cells = <3>;
++			clocks = <&clk CLK_PWM>;
++			clock-names = "apb";
++			resets = <&rst RST_PWM1>;
++			status = "disabled";
++		};
++
++		pwm2: pwm@3062000 {
++			compatible = "sophgo,cv1800b-pwm";
++			reg = <0x3062000 0x1000>;
++			#pwm-cells = <3>;
++			clocks = <&clk CLK_PWM>;
++			clock-names = "apb";
++			resets = <&rst RST_PWM2>;
++			status = "disabled";
++		};
++
++		pwm3: pwm@3063000 {
++			compatible = "sophgo,cv1800b-pwm";
++			reg = <0x3063000 0x1000>;
++			#pwm-cells = <3>;
++			clocks = <&clk CLK_PWM>;
++			clock-names = "apb";
++			resets = <&rst RST_PWM3>;
++			status = "disabled";
++		};
++
+ 		timer0: timer@30a0000 {
+ 			compatible = "snps,dw-apb-timer";
+ 			reg = <0x30a0000 0x14>;
+-- 
+2.56.1
+

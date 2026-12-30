@@ -1,0 +1,96 @@
+From a85ed75036b8f16dc3acb7e463acc0e6d6b1646a Mon Sep 17 00:00:00 2001
+From: AnnanLiu <annan.liu.xdu@outlook.com>
+Date: Thu, 25 Jan 2024 17:46:40 +0800
+Subject: [PATCH 09/32] riscv: dts: sophgo: add watchdog dt node for CV1800
+
+Add the watchdog device tree node to cv1800 SoC.
+
+Signed-off-by: AnnanLiu <annan.liu.xdu@outlook.com>
+---
+ arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts  |  4 ++++
+ arch/riscv/boot/dts/sophgo/cv180x.dtsi            | 15 +++++++++++++++
+ arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts |  4 ++++
+ .../boot/dts/sophgo/sg2002-licheerv-nano-b.dts    |  6 +++++-
+ .../boot/dts/sophgo/sg2002-milkv-duo256m.dts      |  4 ++++
+ 5 files changed, 32 insertions(+), 1 deletion(-)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts b/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
+index 0c616f9a9cdc..f1bc60a0b0f6 100644
+--- a/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
++++ b/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
+@@ -109,3 +109,7 @@ &usb {
+ &efuse {
+ 	status = "okay";
+ };
++
++&watchdog {
++	status = "okay";
++};
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+index df71a09862a3..0d0e5eef37f9 100644
+--- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+@@ -85,6 +85,21 @@ external_mdio: mdio@80 {
+ 			};
+ 		};
+ 
++		watchdog: watchdog@3010000{
++			compatible = "snps,dw-wdt";
++			reg = <0x3010000 0x100>;
++			interrupts = <58 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&pclk>;
++			resets = <&rst RST_WDT>;
++			status = "disabled";
++		};
++
++		pclk: pclk {
++			#clock-cells = <0>;
++			compatible = "fixed-clock";
++			clock-frequency = <25000000>;
++		};
++
+ 		gpio0: gpio@3020000 {
+ 			compatible = "snps,dw-apb-gpio";
+ 			reg = <0x3020000 0x1000>;
+diff --git a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+index b007e4287eca..f45c556e1d48 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+@@ -251,3 +251,7 @@ &usb {
+ &efuse {
+ 	status = "okay";
+ };
++
++&watchdog {
++	status = "okay";
++};
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts b/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
+index b26b0ee69ac5..ad1dd41611a3 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
+@@ -101,4 +101,8 @@ &usb {
+ 
+ &efuse {
+ 	status = "okay";
+-};
+\ No newline at end of file
++};
++
++&watchdog {
++	status = "okay";
++};
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts b/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
+index c4185c38b253..ecea2421749c 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
+@@ -123,3 +123,7 @@ &usb {
+ &efuse {
+ 	status = "okay";
+ };
++
++&watchdog {
++	status = "okay";
++};
+-- 
+2.56.1
+

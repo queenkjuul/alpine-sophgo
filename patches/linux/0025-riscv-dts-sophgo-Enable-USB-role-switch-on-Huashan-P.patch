@@ -1,0 +1,31 @@
+From 40cc8ed2e9ec92a6310b4dabf65eba62a029042b Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Tue, 10 Nov 2026 15:06:25 +0800
+Subject: [PATCH 25/32] riscv: dts: sophgo: Enable USB role switch on Huashan
+ PI
+
+As current the DWC2 support role switch on CV18XX SoCs. Enable it
+on Huashan PI.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+---
+ arch/riscv/boot/dts/sophgo/cv1812h-huashan-pi.dts | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv1812h-huashan-pi.dts b/arch/riscv/boot/dts/sophgo/cv1812h-huashan-pi.dts
+index aedf79f47407..bf3d58c355c3 100644
+--- a/arch/riscv/boot/dts/sophgo/cv1812h-huashan-pi.dts
++++ b/arch/riscv/boot/dts/sophgo/cv1812h-huashan-pi.dts
+@@ -88,6 +88,8 @@ &uart0 {
+ };
+ 
+ &usb {
+-	dr_mode = "host";
++	dr_mode = "otg";
++	usb-role-switch;
++	role-switch-default-mode = "host";
+ 	status = "okay";
+ };
+-- 
+2.56.1
+

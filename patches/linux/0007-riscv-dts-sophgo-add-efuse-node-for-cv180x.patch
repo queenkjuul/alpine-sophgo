@@ -1,0 +1,89 @@
+From b445f24fa62cb4349ce6df3be11407df710be23b Mon Sep 17 00:00:00 2001
+From: queenkjuul <queenkjuul@pm.me>
+Date: Fri, 11 Dec 2026 22:46:03 +0000
+Subject: [PATCH 07/32] riscv: dts: sophgo: add efuse node for cv180x
+
+---
+ arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts    |  4 ++++
+ arch/riscv/boot/dts/sophgo/cv180x.dtsi              | 13 +++++++++++++
+ arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts   |  4 ++++
+ .../boot/dts/sophgo/sg2002-licheerv-nano-b.dts      |  4 ++++
+ arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts |  4 ++++
+ 5 files changed, 29 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts b/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
+index 0e6d79e6e3a4..0c616f9a9cdc 100644
+--- a/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
++++ b/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
+@@ -105,3 +105,7 @@ &usb {
+ 	dr_mode = "host";
+ 	status = "okay";
+ };
++
++&efuse {
++	status = "okay";
++};
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+index d2ec70fd515e..b9bc07a5bbb8 100644
+--- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+@@ -160,6 +160,19 @@ portd: gpio-controller@0 {
+ 			};
+ 		};
+ 
++    efuse: efuse@3050000 {
++			compatible = "sophgo,cv1800b-efuse";
++			reg = <0x3050000 0x1000>;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			clocks = <&clk CLK_EFUSE>, <&clk CLK_APB_EFUSE>;
++			read-only;
++			status = "okay";
++			ephy_txitune: ephy-txitune@24 {
++					reg = <0x24 0x4>;
++			};
++    };
++
+ 		saradc: adc@30f0000 {
+ 			compatible = "sophgo,cv1800b-saradc";
+ 			reg = <0x030f0000 0x1000>;
+diff --git a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+index 8b84afebf053..b007e4287eca 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+@@ -247,3 +247,7 @@ &usb {
+ 	dr_mode = "host";
+ 	status = "okay";
+ };
++
++&efuse {
++	status = "okay";
++};
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts b/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
+index b1853770d017..b26b0ee69ac5 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
+@@ -98,3 +98,7 @@ &usb {
+ 	dr_mode = "host";
+ 	status = "okay";
+ };
++
++&efuse {
++	status = "okay";
++};
+\ No newline at end of file
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts b/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
+index a2797c0bd767..c4185c38b253 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
+@@ -119,3 +119,7 @@ &usb {
+ 	dr_mode = "host";
+ 	status = "okay";
+ };
++
++&efuse {
++	status = "okay";
++};
+-- 
+2.56.1
+

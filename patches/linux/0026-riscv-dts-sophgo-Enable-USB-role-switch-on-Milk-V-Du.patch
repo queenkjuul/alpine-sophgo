@@ -1,0 +1,60 @@
+From 6a08716075cd616a5e5abd778a2e026565d9dddb Mon Sep 17 00:00:00 2001
+From: queenkjuul <queenkjuul@pm.me>
+Date: Fri, 11 Dec 2026 12:09:32 +0000
+Subject: [PATCH 26/32] riscv: dts: sophgo: Enable USB role switch on Milk-V
+ Duo series
+
+---
+ arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts    | 4 +++-
+ arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts   | 4 +++-
+ arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts | 4 +++-
+ 3 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts b/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
+index f1bc60a0b0f6..b45ffb834328 100644
+--- a/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
++++ b/arch/riscv/boot/dts/sophgo/cv1800b-milkv-duo.dts
+@@ -102,7 +102,9 @@ &uart0 {
+ };
+ 
+ &usb {
+-	dr_mode = "host";
++	dr_mode = "otg";
++	usb-role-switch;
++	role-switch-default-mode = "peripheral";
+ 	status = "okay";
+ };
+ 
+diff --git a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+index f45c556e1d48..ac9790c32a98 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
+@@ -244,7 +244,9 @@ &uart4 {
+ };
+ 
+ &usb {
+-	dr_mode = "host";
++	dr_mode = "otg";
++	usb-role-switch;
++	role-switch-default-mode = "peripheral";
+ 	status = "okay";
+ };
+ 
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts b/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
+index ecea2421749c..718aa8490529 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2002-milkv-duo256m.dts
+@@ -116,7 +116,9 @@ &uart0 {
+ };
+ 
+ &usb {
+-	dr_mode = "host";
++	dr_mode = "otg";
++	usb-role-switch;
++	role-switch-default-mode = "peripheral";
+ 	status = "okay";
+ };
+ 
+-- 
+2.56.1
+

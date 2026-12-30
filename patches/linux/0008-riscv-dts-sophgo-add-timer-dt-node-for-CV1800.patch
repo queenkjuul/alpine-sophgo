@@ -1,0 +1,106 @@
+From 9460494e5b2e35caca088012f99b474912f0384e Mon Sep 17 00:00:00 2001
+From: AnnanLiu <annan.liu.xdu@outlook.com>
+Date: Thu, 25 Jan 2024 17:46:23 +0800
+Subject: [PATCH 08/32] riscv: dts: sophgo: add timer dt node for CV1800
+
+Add the timer device tree node to CV1800 SoC.
+
+Signed-off-by: AnnanLiu <annan.liu.xdu@outlook.com>
+---
+ arch/riscv/boot/dts/sophgo/cv180x.dtsi | 73 ++++++++++++++++++++++++++
+ 1 file changed, 73 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+index b9bc07a5bbb8..df71a09862a3 100644
+--- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
+@@ -2,6 +2,7 @@
+ /*
+  * Copyright (C) 2023 Jisheng Zhang <jszhang@kernel.org>
+  * Copyright (C) 2023 Inochi Amaoto <inochiama@outlook.com>
++ * Copyright (C) 2024 Annan Liu <annan.liu.xdu@outlook.com>
+  */
+ 
+ #include <dt-bindings/clock/sophgo,cv1800.h>
+@@ -173,6 +174,78 @@ ephy_txitune: ephy-txitune@24 {
+ 			};
+     };
+ 
++		timer0: timer@30a0000 {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a0000 0x14>;
++			interrupts = <79 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER0>;
++			status = "okay";
++		};
++
++		timer1: timer@30a0014 {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a0014 0x14>;
++			interrupts = <80 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER1>;
++			status = "disabled";
++		};
++
++		timer2: timer@30a0028 {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a0028 0x14>;
++			interrupts = <81 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER2>;
++			status = "disabled";
++		};
++
++		timer3: timer@30a003c {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a003c 0x14>;
++			interrupts = <82 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER3>;
++			status = "disabled";
++		};
++
++		timer4: timer@30a0050 {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a0050 0x14>;
++			interrupts = <83 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER4>;
++			status = "disabled";
++		};
++
++		timer5: timer@30a0064 {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a0064 0x14>;
++			interrupts = <84 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER5>;
++			status = "disabled";
++		};
++
++		timer6: timer@30a0078 {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a0078 0x14>;
++			interrupts = <85 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER6>;
++			status = "disabled";
++		};
++
++		timer7: timer@30a008c {
++			compatible = "snps,dw-apb-timer";
++			reg = <0x30a008c 0x14>;
++			interrupts = <86 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&osc>;
++			resets = <&rst RST_TIMER7>;
++			status = "disabled";
++		};
++
+ 		saradc: adc@30f0000 {
+ 			compatible = "sophgo,cv1800b-saradc";
+ 			reg = <0x030f0000 0x1000>;
+-- 
+2.56.1
+

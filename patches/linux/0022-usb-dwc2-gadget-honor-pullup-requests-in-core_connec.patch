@@ -1,0 +1,37 @@
+From 88de3f1078a96470e9d70468be598d2e976b03f8 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Tue, 10 Nov 2026 15:06:22 +0800
+Subject: [PATCH 22/32] usb: dwc2: gadget: honor pullup requests in
+ core_connect
+
+The connector ID work initializes the peripheral controller and calls
+dwc2_hsotg_core_connect() even when no gadget driver has requested a
+connection. After a host-to-device role change, this clears SFTDISCON
+and lets the host enumerate an unconfigured gadget.
+
+Check enabled in the connection helper. So the device will keep
+disconnect until the controller is ready
+
+Fixes: 510ffaa48eac ("usb: dwc2: Initialize the USB core for peripheral mode")
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+---
+ drivers/usb/dwc2/gadget.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
+index e776a225eddf..f2dd93266cef 100644
+--- a/drivers/usb/dwc2/gadget.c
++++ b/drivers/usb/dwc2/gadget.c
+@@ -3615,7 +3615,8 @@ void dwc2_hsotg_core_disconnect(struct dwc2_hsotg *hsotg)
+ void dwc2_hsotg_core_connect(struct dwc2_hsotg *hsotg)
+ {
+ 	/* remove the soft-disconnect and let's go */
+-	if (!hsotg->role_sw || (dwc2_readl(hsotg, GOTGCTL) & GOTGCTL_BSESVLD))
++	if (hsotg->enabled &&
++	    (!hsotg->role_sw || (dwc2_readl(hsotg, GOTGCTL) & GOTGCTL_BSESVLD)))
+ 		dwc2_clear_bit(hsotg, DCTL, DCTL_SFTDISCON);
+ }
+ 
+-- 
+2.56.1
+

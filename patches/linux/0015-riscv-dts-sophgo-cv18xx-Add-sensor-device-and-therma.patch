@@ -1,0 +1,136 @@
+From d8d3c8b3dfe1ee5ac50d8559f14a6178e9aa381e Mon Sep 17 00:00:00 2001
+From: Haylen Chu <heylenay@4d2.org>
+Date: Mon, 14 Oct 2024 07:38:13 +0000
+Subject: [PATCH 15/32] riscv: dts: sophgo: cv18xx: Add sensor device and
+ thermal zone
+
+Add common sensor device for Sophgo CV18xx SoCs and thermal zone for
+CV1800b SoC.
+
+Signed-off-by: Haylen Chu <heylenay@4d2.org>
+---
+ arch/riscv/boot/dts/sophgo/cv1800b.dtsi | 28 +++++++++++++++++++++++++
+ arch/riscv/boot/dts/sophgo/sg2000.dtsi  | 28 +++++++++++++++++++++++++
+ arch/riscv/boot/dts/sophgo/sg2002.dtsi  | 28 +++++++++++++++++++++++++
+ 3 files changed, 84 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/cv1800b.dtsi b/arch/riscv/boot/dts/sophgo/cv1800b.dtsi
+index 90de978f69c1..1da7133782d0 100644
+--- a/arch/riscv/boot/dts/sophgo/cv1800b.dtsi
++++ b/arch/riscv/boot/dts/sophgo/cv1800b.dtsi
+@@ -17,6 +17,34 @@ memory@80000000 {
+ 		reg = <0x80000000 0x4000000>;
+ 	};
+ 
++	thermal-zones {
++		soc-thermal {
++			polling-delay-passive   = <1000>;
++			polling-delay           = <1000>;
++			thermal-sensors         = <&soc_temp>;
++
++			trips {
++				soc_passive: soc-passive {
++					temperature     = <75000>;
++					hysteresis      = <5000>;
++					type            = "passive";
++				};
++
++				soc_hot: soc-hot {
++					temperature     = <85000>;
++					hysteresis      = <5000>;
++					type            = "hot";
++				};
++
++				soc_critical: soc-critical {
++					temperature     = <100000>;
++					hysteresis      = <0>;
++					type            = "critical";
++				};
++			};
++		};
++	};
++
+ 	soc {
+ 		interrupt-parent = <&plic>;
+ 		dma-noncoherent;
+diff --git a/arch/riscv/boot/dts/sophgo/sg2000.dtsi b/arch/riscv/boot/dts/sophgo/sg2000.dtsi
+index 38462769574f..6dd804acb49c 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2000.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2000.dtsi
+@@ -16,6 +16,34 @@ memory@80000000 {
+ 		reg = <0x80000000 0x20000000>;
+ 	};
+ 
++	thermal-zones {
++		soc-thermal {
++			polling-delay-passive   = <1000>;
++			polling-delay           = <1000>;
++			thermal-sensors         = <&soc_temp>;
++
++			trips {
++				soc_passive: soc-passive {
++					temperature     = <75000>;
++					hysteresis      = <5000>;
++					type            = "passive";
++				};
++
++				soc_hot: soc-hot {
++					temperature     = <85000>;
++					hysteresis      = <5000>;
++					type            = "hot";
++				};
++
++				soc_critical: soc-critical {
++					temperature     = <100000>;
++					hysteresis      = <0>;
++					type            = "critical";
++				};
++			};
++		};
++	};
++
+ 	soc {
+ 		interrupt-parent = <&plic>;
+ 		dma-noncoherent;
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002.dtsi b/arch/riscv/boot/dts/sophgo/sg2002.dtsi
+index 98001cce238e..16d86c74c467 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2002.dtsi
+@@ -19,6 +19,34 @@ memory@80000000 {
+ 		reg = <0x80000000 0x10000000>;
+ 	};
+ 
++	thermal-zones {
++		soc-thermal {
++			polling-delay-passive   = <1000>;
++			polling-delay           = <1000>;
++			thermal-sensors         = <&soc_temp>;
++
++			trips {
++				soc_passive: soc-passive {
++					temperature     = <75000>;
++					hysteresis      = <5000>;
++					type            = "passive";
++				};
++
++				soc_hot: soc-hot {
++					temperature     = <85000>;
++					hysteresis      = <5000>;
++					type            = "hot";
++				};
++
++				soc_critical: soc-critical {
++					temperature     = <100000>;
++					hysteresis      = <0>;
++					type            = "critical";
++				};
++			};
++		};
++	};
++
+ 	soc {
+ 		interrupt-parent = <&plic>;
+ 		dma-noncoherent;
+-- 
+2.56.1
+

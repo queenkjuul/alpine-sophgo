@@ -1,0 +1,77 @@
+From 83063e5236a4432fa5471126667e4b458cd10420 Mon Sep 17 00:00:00 2001
+From: queenkjuul <queenkjuul@pm.me>
+Date: Mon, 14 Dec 2026 10:44:44 -0600
+Subject: [PATCH 20/32] riscv: dts: sophgo: add remoteproc nodes for sg200x
+
+---
+ arch/riscv/boot/dts/sophgo/sg2000.dtsi | 21 +++++++++++++++++++++
+ arch/riscv/boot/dts/sophgo/sg2002.dtsi | 21 +++++++++++++++++++++
+ 2 files changed, 42 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2000.dtsi b/arch/riscv/boot/dts/sophgo/sg2000.dtsi
+index 6dd804acb49c..07ca9d9f69f1 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2000.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2000.dtsi
+@@ -16,6 +16,27 @@ memory@80000000 {
+ 		reg = <0x80000000 0x20000000>;
+ 	};
+ 
++	reserved-memory {
++    #address-cells = <1>;
++    #size-cells = <1>;
++    ranges;
++
++    coprocessor_rtos: region@8fe00000 {
++        no-map;
++        reg = <0x9fe00000 0x200000>;
++    };
++	};
++
++	remoteproc: c906l-rproc {
++		compatible = "sophgo,cv1800b-c906l";
++		firmware-name = "cvirtos.elf";
++		mboxes = <&mailbox 0 2>, <&mailbox 1 1>;
++		mbox-names = "tx", "rx";
++		memory-region = <&coprocessor_rtos>;
++		resets = <&rst 294>;
++		sophgo,syscon = <&syscon>;
++ 	};
++
+ 	thermal-zones {
+ 		soc-thermal {
+ 			polling-delay-passive   = <1000>;
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002.dtsi b/arch/riscv/boot/dts/sophgo/sg2002.dtsi
+index 16d86c74c467..362af1b32c64 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2002.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2002.dtsi
+@@ -19,6 +19,27 @@ memory@80000000 {
+ 		reg = <0x80000000 0x10000000>;
+ 	};
+ 
++	reserved-memory {
++    #address-cells = <1>;
++    #size-cells = <1>;
++    ranges;
++
++    coprocessor_rtos: region@8fe00000 {
++        no-map;
++        reg = <0x9fe00000 0x200000>;
++    };
++	};
++
++	remoteproc: c906l-rproc {
++		compatible = "sophgo,cv1800b-c906l";
++		firmware-name = "cvirtos.elf";
++		mboxes = <&mailbox 0 2>, <&mailbox 1 1>;
++		mbox-names = "tx", "rx";
++		memory-region = <&coprocessor_rtos>;
++		resets = <&rst 294>;
++		sophgo,syscon = <&syscon>;
++ 	};
++
+ 	thermal-zones {
+ 		soc-thermal {
+ 			polling-delay-passive   = <1000>;
+-- 
+2.56.1
+

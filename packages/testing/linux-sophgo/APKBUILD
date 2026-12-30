@@ -1,0 +1,382 @@
+# Maintainer: Julie Hill <queenkjuul@pm.me>
+
+_flavor=sophgo
+pkgname=linux-$_flavor
+pkgver=7.3.9
+_kernver=${pkgver/_rc/-rc}
+pkgrel=0
+pkgdesc="Linux sophgo kernel"
+url="https://www.kernel.org"
+depends="initramfs-generator"
+_depends_dev="perl gmp-dev mpc1-dev mpfr-dev elfutils-dev bash flex bison zstd"
+makedepends="$_depends_dev sed installkernel bc linux-headers linux-firmware-any openssl-dev>3 mawk
+	u-boot-tools diffutils findutils zstd pahole python3 gcc>=13.1.1_git20230624"
+options="!strip !check"
+
+source="https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/linux-$_kernver.tar.xz
+	patches/0001-kexec-add-kexec_load_disabled-boot-option.patch
+	patches/0002-objtool-respect-AWK-setting.patch
+	patches/0003-FROMLIST-x86-tools-Scope-uapi-include-dirs-to-vdso2c.patch
+	patches/0004-riscv-dts-sophgo-enable-full-512MB-RAM-for-Milk-V-Du.patch
+	patches/0005-dt-bindings-nvmem-Add-sophgo-efuses.patch
+	patches/0006-nvmem-Add-Sophgo-eFuse-driver.patch
+	patches/0007-riscv-dts-sophgo-add-efuse-node-for-cv180x.patch
+	patches/0008-riscv-dts-sophgo-add-timer-dt-node-for-CV1800.patch
+	patches/0009-riscv-dts-sophgo-add-watchdog-dt-node-for-CV1800.patch
+	patches/0010-dt-bindings-pwm-sophgo-add-PWM-controller-for-CV1800.patch
+	patches/0011-pwm-sophgo-sg2042-add-support-for-CV1800B.patch
+	patches/0012-riscv-dts-sophgo-cv180x-add-PWM-controller-nodes.patch
+	patches/0013-dt-bindings-thermal-sophgo-cv1800-thermal-Add-Sophgo.patch
+	patches/0014-thermal-cv1800-Add-cv1800-thermal-driver-support.patch
+	patches/0015-riscv-dts-sophgo-cv18xx-Add-sensor-device-and-therma.patch
+	patches/0016-riscv-dts-sophgo-add-cv180x-thermal-sensor-dts-node.patch
+	patches/0017-dt-bindings-remoteproc-Add-C906L-rproc-for-Sophgo-CV.patch
+	patches/0018-drivers-remoteproc-Add-C906L-controller-for-Sophgo-C.patch
+	patches/0019-riscv-dts-sophgo-add-mailbox-node-for-cv180x.patch
+	patches/0020-riscv-dts-sophgo-add-remoteproc-nodes-for-sg200x.patch
+	patches/0021-drivers-remoteproc-fix-C906L-probe-function.patch
+	patches/0022-usb-dwc2-gadget-honor-pullup-requests-in-core_connec.patch
+	patches/0023-usb-dwc2-drd-Sync-the-generic-PHY-mode-with-role-req.patch
+	patches/0024-usb-dwc2-Add-USB-DRD-support-on-CV1800-series-SoC.patch
+	patches/0025-riscv-dts-sophgo-Enable-USB-role-switch-on-Huashan-P.patch
+	patches/0026-riscv-dts-sophgo-Enable-USB-role-switch-on-Milk-V-Du.patch
+	patches/0027-riscv-dts-sophgo-dts-nodes-for-i2s-tdm-modules.patch
+	patches/0028-riscv-dts-sophgo-enable-ethernet-nodes-on-sg200x-cv1.patch
+	patches/0029-usb-dwc2-Disable-gadget-descriptor-DMA-for-Sophgo-CV.patch
+	patches/0030-dt-bindings-nvmem-layouts-add-Sophgo-eFuse-FTSN-layo.patch
+	patches/0031-nvmem-layouts-add-Sophgo-eFuse-FTSN-layout-driver.patch
+	patches/0032-riscv-dts-sophgo-derive-MAC-address-from-eFuse-FTSN-.patch
+	sophgo.riscv64.config
+	"
+subpackages="$pkgname-dev:_dev:$CBUILD_ARCH $pkgname-doc"
+for _i in $source; do
+	case $_i in
+	*.$CARCH.config)
+		_f=${_i%."$CARCH".config}
+		_flavors="$_flavors $_f"
+		if [ "linux-$_f" != "$pkgname" ]; then
+			subpackages="$subpackages linux-$_f::$CBUILD_ARCH linux-$_f-dev:_dev:$CBUILD_ARCH"
+		fi
+		;;
+	esac
+done
+builddir="$srcdir"/linux-$_kernver
+
+arch="riscv64"
+license="GPL-2.0-only"
+
+prepare() {
+    default_prepare
+
+	# remove localversion from patch if any
+	rm -f localversion*
+}
+
+_kernelarch() {
+	local arch="$1"
+	case "$arch" in
+	aarch64*) arch="arm64" ;;
+	arm*) arch="arm" ;;
+	ppc*) arch="powerpc" ;;
+	s390*) arch="s390" ;;
+	riscv*) arch="riscv" ;;
+	loongarch64) arch="loongarch" ;;
+	esac
+	echo "$arch"
+}
+
+_prepareconfig() {
+	local _flavor="$1"
+	local _arch="$2"
+	local _config=$_flavor.$_arch.config
+	local _builddir="$srcdir"/build-$_flavor.$_arch
+	mkdir -p "$_builddir"
+	echo "-$pkgrel-$_flavor" >"$_builddir"/localversion-alpine
+
+	cp "$srcdir"/$_config "$_builddir"/.config
+	msg "Configuring $_flavor kernel ($_arch)"
+	make -C "$builddir" \
+		O="$_builddir" \
+		ARCH="$(_kernelarch $_arch)" \
+		olddefconfig
+
+	if grep "CONFIG_MODULE_SIG=y" "$_builddir"/.config >/dev/null; then
+		if [ -f "$KERNEL_SIGNING_KEY" ]; then
+			sed -i -e "s:^CONFIG_MODULE_SIG_KEY=.*:CONFIG_MODULE_SIG_KEY=\"$KERNEL_SIGNING_KEY\":" \
+				"$_builddir"/.config
+			msg "Using $KERNEL_SIGNING_KEY to sign $_flavor kernel ($_arch) modules"
+		else
+			warning "KERNEL_SIGNING_KEY was not set. A signing key will be generated, but 3rd"
+			warning "party modules can not be signed"
+		fi
+	fi
+}
+
+listconfigs() {
+	for i in $source; do
+		case "$i" in
+		*.config) echo $i ;;
+		esac
+	done
+}
+
+prepareconfigs() {
+	for _config in $(listconfigs); do
+		local _flavor=${_config%%.*}
+		local _arch=${_config%.config}
+		_arch=${_arch#*.}
+		local _builddir="$srcdir"/build-$_flavor.$_arch
+		_prepareconfig "$_flavor" "$_arch"
+	done
+}
+
+# this is supposed to be run before version is bumped so we can compare
+# what new kernel config knobs are introduced
+prepareupdate() {
+	clean && fetch && unpack && prepare && deps
+	prepareconfigs
+	rm -r "$builddir"
+}
+
+updateconfigs() {
+	if ! [ -d "$builddir" ]; then
+		deps && fetch && unpack && prepare
+	fi
+	for _config in ${CONFIGS:-$(listconfigs)}; do
+		msg "updating $_config"
+		local _flavor=${_config%%.*}
+		local _arch=${_config%.config}
+		_arch=${_arch#*.}
+		local _builddir="$srcdir"/build-$_flavor.$_arch
+		mkdir -p "$_builddir"
+		echo "-$pkgrel-$_flavor" >"$_builddir"/localversion-alpine
+		local actions="listnewconfig oldconfig"
+		if ! [ -f "$_builddir"/.config ]; then
+			cp "$srcdir"/$_config "$_builddir"/.config
+			actions="olddefconfig"
+		fi
+		env | grep ^CONFIG_ >>"$_builddir"/.config || true
+		make -j1 -C "$builddir" \
+			O="$_builddir" \
+			ARCH="$(_kernelarch $_arch)" \
+			$actions savedefconfig
+
+		cp "$_builddir"/defconfig "$startdir"/$_config
+	done
+}
+
+set_kbuild_timestamp() {
+	# KBUILD_BUILD_TIMESTAMP needs to be parsable by busybox date
+	export KBUILD_BUILD_TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S' -u${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
+}
+
+build() {
+	unset LDFLAGS
+	# for some reason these sometimes leak into the kernel build,
+	# -Werror=format-security breaks some stuff
+	unset CFLAGS CPPFLAGS CXXFLAGS
+	set_kbuild_timestamp
+	for i in $_flavors; do
+		_prepareconfig "$i" "$CARCH"
+	done
+	for i in $_flavors; do
+		msg "Building $i kernel"
+		cd "$srcdir"/build-$i.$CARCH
+
+		# set org in cert for modules signing
+		# https://www.kernel.org/doc/html/v6.1/admin-guide/module-signing.html#generating-signing-keys
+		mkdir -p certs
+		sed -e 's/#O = Unspecified company/O = alpinelinux.org/' \
+			"$builddir"/certs/default_x509.genkey \
+			>certs/x509.genkey
+
+		make ARCH="$(_kernelarch $CARCH)" \
+			DTC_FLAGS="-@" \
+			CC="${CC:-gcc}" \
+			AWK="${AWK:-mawk}" \
+			KBUILD_BUILD_VERSION="$((pkgrel + 1))-Alpine"
+	done
+}
+
+_package() {
+	local _buildflavor="$1" _outdir="$2"
+	set_kbuild_timestamp
+
+	cd "$srcdir"/build-$_buildflavor.$CARCH
+	local _abi_release="$(make -s kernelrelease)"
+	# modules_install seems to regenerate a defect Modules.symvers on s390x. Work
+	# around it by backing it up and restore it after modules_install
+	cp Module.symvers Module.symvers.backup
+
+	mkdir -p "$_outdir"/boot "$_outdir"/lib/modules
+
+	local _install
+	case "$CARCH" in
+	arm* | aarch64) _install="zinstall dtbs_install" ;;
+	riscv*) _install="install dtbs_install" ;;
+	*) _install=install ;;
+	esac
+
+	make modules_install $_install \
+		ARCH="$(_kernelarch $CARCH)" \
+		INSTALL_MOD_PATH="$_outdir" \
+		INSTALL_MOD_STRIP=1 \
+		INSTALL_PATH="$_outdir"/boot \
+		INSTALL_DTBS_PATH="$_outdir/boot/dtbs-$_buildflavor"
+
+	cp Module.symvers.backup Module.symvers
+
+	rm -f "$_outdir"/lib/modules/"$_abi_release"/build \
+		"$_outdir"/lib/modules/"$_abi_release"/source
+	rm -rf "$_outdir"/lib/firmware
+
+	install -D -m644 include/config/kernel.release \
+		"$_outdir"/usr/share/kernel/$_buildflavor/kernel.release
+
+	case "$CARCH" in
+	loongarch64)
+		mv "$_outdir"/boot/vmlinuz-$_abi_release \
+			"$_outdir"/boot/vmlinuz-$_buildflavor
+
+		mv "$_outdir"/boot/config-$_abi_release \
+			"$_outdir"/boot/config-$_buildflavor
+
+		mv "$_outdir"/boot/System.map-$_abi_release \
+			"$_outdir"/boot/System.map-$_buildflavor
+		;;
+	esac
+}
+
+# main flavor installs in $pkgdir
+package() {
+	depends="$depends linux-firmware-any"
+
+	_package "$_flavor" "$pkgdir"
+
+	# copy files for linux-milkv_duo-doc sub package
+	mkdir -p "$pkgdir"/usr/share/doc
+	cp -r "$builddir"/Documentation \
+		"$pkgdir"/usr/share/doc/linux-doc-"$pkgver"/
+	# remove files that aren't part of the documentation itself
+	for nondoc in \
+		.gitignore conf.py docutils.conf \
+		dontdiff Kconfig Makefile; do
+		rm -f "$pkgdir"/usr/share/doc/linux-doc-"$pkgver"/"$nondoc"
+	done
+	# create /usr/share/doc/linux-doc symlink
+	cd "$pkgdir"/usr/share/doc
+	ln -s linux-doc-"$pkgver" linux-doc
+}
+
+sophgo() {
+	_package sophgo "$subpkgdir"
+}
+
+_dev() {
+	local _flavor=$(echo $subpkgname | sed -E 's/(^linux-|-dev$)//g')
+	local _builddir="$srcdir"/build-$_flavor.$CARCH
+	local _abi_release="$(make -C "$_builddir" -s kernelrelease)"
+	# copy the only the parts that we really need for build 3rd party
+	# kernel modules and install those as /usr/src/linux-headers,
+	# simlar to what ubuntu does
+	#
+	# this way you dont need to install the 300-400 kernel sources to
+	# build a tiny kernel module
+	#
+	pkgdesc="Headers and script for third party modules for $_flavor kernel"
+	depends="$_depends_dev"
+	local dir="$subpkgdir"/usr/src/linux-headers-"$_abi_release"
+	set_kbuild_timestamp
+
+	# first we import config, run prepare to set up for building
+	# external modules, and create the scripts
+	mkdir -p "$dir"
+	cp -a "$_builddir"/.config "$_builddir"/localversion-alpine \
+		"$dir"/
+
+	install -D -t "$dir"/certs "$_builddir"/certs/signing_key.x509 || :
+
+	make -C "$builddir" \
+		O="$dir" \
+		ARCH="$(_kernelarch $CARCH)" \
+		AWK="${AWK:-mawk}" \
+		prepare modules_prepare scripts
+
+	# remove the stuff that points to real sources. we want 3rd party
+	# modules to believe this is the sources
+	rm "$dir"/Makefile "$dir"/source
+
+	# copy the needed stuff from real sources
+	#
+	# this is taken from ubuntu kernel build script
+	# http://kernel.ubuntu.com/git/ubuntu/ubuntu-zesty.git/tree/debian/rules.d/3-binary-indep.mk
+	cd "$builddir"
+	find . -path './include/*' -prune \
+		-o -path './scripts/*' -prune -o -type f \
+		\( -name 'Makefile*' -o -name 'Kconfig*' -o -name 'Kbuild*' -o \
+		-name '*.sh' -o -name '*.pl' -o -name '*.lds' -o -name 'Platform' \) \
+		-print | cpio -pdm "$dir"
+
+	cp -a scripts include "$dir"
+
+	find "arch/$_karch" -name include -type d -print | while IFS='' read -r folder; do
+		find "$folder" -type f
+	done | sort -u | cpio -pdm "$dir"
+
+	install -Dm644 "$srcdir"/build-$_flavor.$CARCH/Module.symvers \
+		"$dir"/Module.symvers
+
+	# remove unneeded things
+	msg "Removing documentation..."
+	rm -r "$dir"/Documentation
+	find "$dir" -type f -name '*.o' -printf 'Removing %P\n' -delete
+	local _karch="$(_kernelarch $CARCH | sed 's/x86_64/x86/')"
+	msg "Removing unneeded arch headers..."
+	for i in "$dir"/arch/*; do
+		if [ "${i##*/}" != "$_karch" ]; then
+			echo "  ${i##*/}"
+			rm -r "$i"
+		fi
+	done
+
+	mkdir -p "$subpkgdir"/lib/modules/"$_abi_release"
+	ln -sf /usr/src/linux-headers-"$_abi_release" \
+		"$subpkgdir"/lib/modules/"$_abi_release"/build
+}
+
+sha512sums="
+69b2e991c5343886a690e254f6621514cac09b8d9be33941105cf9d094c21eec184529937c0cbaac2ab36008694d915daa99a30ba91a1d15b9112e7e20b7118d  linux-7.3.9.tar.xz
+3697c1603dea8a7825b580e548fbb5f373b40e577cfe304409b485bd38294dde4e53b86948170e465dc29cd1a65ed502c286fcbd84d62b61a1bd9cc745751c0b  0001-kexec-add-kexec_load_disabled-boot-option.patch
+6c2f600dfe742a5df8f409f8c1e25f7278e0237fbf4455fad998784e45fe9edac7e141624048916868dea7bfb14b5f213ba7641cfd05ce9f2da910343207b40b  0002-objtool-respect-AWK-setting.patch
+73f7e2d175c284c311d091f977169e92103b0927cf7cce3c1c9ff688c3d0e4a24f214e1ad897597b3d480bc80ead954b49e02da1607719f169b2aed8f3d81334  0003-FROMLIST-x86-tools-Scope-uapi-include-dirs-to-vdso2c.patch
+659fc549b5467452b625d2636b9ccddaa561f41b7bdd8cfe6599730a11e4726d9a853907209db4eedab078ff3f5eb3682fbd79ff89033368b1bbc3f0cea639d9  0004-riscv-dts-sophgo-enable-full-512MB-RAM-for-Milk-V-Du.patch
+a1f35edd30919a0504ee03dfa49a67465addf6dc57287ac428a28493d7b70ba8035c55e52e057cb6183335854db993ae39bda6cc349d622b65551e9d3eee62ab  0005-dt-bindings-nvmem-Add-sophgo-efuses.patch
+210785c4f33fe7c0ebf5526dae939259302c79f7e5195f600187a79d2a9b9cbf6e27a707418727dbd5b465b08d88bbe06590fad38c57708a596b3eead089d5e2  0006-nvmem-Add-Sophgo-eFuse-driver.patch
+bb8f697e9f5c8b6fa2521f97963a7ea23e985ea863c41219cbf782b48d87c5998619c415bbe52f4364fbb96a39b5036d434ae52cbccf97d673b33069890fea86  0007-riscv-dts-sophgo-add-efuse-node-for-cv180x.patch
+fb0a710a2d3595284bb2631c7c007db4f1b5d89ccf32b943bb355ccc8b694fd06faec0d7c0b85a37cd7c30ab65e917f21ef275586a4b7220b670ef32dc399a85  0008-riscv-dts-sophgo-add-timer-dt-node-for-CV1800.patch
+d4a651b278cc89e7114ec33d7f05d5ef6a131b204e86e6bb7519f1d8b8838e85fa9ec8473d337662f72e1ebffb1c0d59fb569d46bfb821d6a9d43d585f9d2681  0009-riscv-dts-sophgo-add-watchdog-dt-node-for-CV1800.patch
+9ab6ec8e885e7c5490a96fa4ec043a8dba139b6a0fcf4826b7a2bbe6be28f2ca190e55a9474fe6aca89405222a574b31ec330b832193ce7b8a5b38698a24fa78  0010-dt-bindings-pwm-sophgo-add-PWM-controller-for-CV1800.patch
+f262de64d20c1d522d42f56d675af955a29bdbffa2c37bf0a25146954b71955d3e9d95817fc27963998eea0d29785601dc817419f5328d5d3f8867c2ba340442  0011-pwm-sophgo-sg2042-add-support-for-CV1800B.patch
+919ec695d9fe1a9563601a89b2e0a82a3f8f272b126191599384d40cc24d7d96b8de3aba77901c40e3dd627758bd48742b0482057fd11549c17bd2d02687cb90  0012-riscv-dts-sophgo-cv180x-add-PWM-controller-nodes.patch
+71e9ee11a5837e6df6e7509cf6e987f1d0c998a848b936cd6358f508a12d346d351b32e578eb1d981469c02728c329a7907599458b029050f19d752d950c6668  0013-dt-bindings-thermal-sophgo-cv1800-thermal-Add-Sophgo.patch
+911d164cbf5d664ab40391f74583ed12466cd54fd97178dce01369254b65fa3f6bcd304d684d814f6db381d988d71106b9a4a9f81b170e0ef9ced667bae48121  0014-thermal-cv1800-Add-cv1800-thermal-driver-support.patch
+2ca653971d135d5baeb88baaafb42124aa3e56e365b56dd0b0f6948f426f73079f604e8d4ade11f6027ce1f6d008d26420b6310aa4d2dc1c226e9bfdee5b4f4c  0015-riscv-dts-sophgo-cv18xx-Add-sensor-device-and-therma.patch
+1e13bc2e36000850e0db42a470becba0637e624376fe9e28a1b16eeb64b922022c4dead7af17186611712c7a4a998e249bfb8b081b32baad4c1d3546863be54c  0016-riscv-dts-sophgo-add-cv180x-thermal-sensor-dts-node.patch
+cb76c5edb23a03c5b2cfeb1528b9039caca312a91e24c70d832e7c90f234647c071c026696002f718e251cd08caba1a12d0a0293894e8a96db0ffcc48fceb19c  0017-dt-bindings-remoteproc-Add-C906L-rproc-for-Sophgo-CV.patch
+2bc146154c6a22a03eb88b1f10c5d14f06470bde0ef25a9980704fafbc05c84a4bed435f72218284cd902a2ea58cfa9a259f74b34c7b7fc0bf9915f353f5f9a8  0018-drivers-remoteproc-Add-C906L-controller-for-Sophgo-C.patch
+b7e38bada6ec7a691280765c61c0c254ee6ee0610215fc1c4b24a6391d032f2d10494675633c98bded176a2eb10e4d918248d78cc8f10c5ce121b8f6af314aad  0019-riscv-dts-sophgo-add-mailbox-node-for-cv180x.patch
+66e40d3eae680a3d78900c91d4863dacf6cc25e81caa6eb4e51c32fb208f1fbee4c86ece053aba6c373e25e7ad5d4bf81a9beda0ab55a722ca074bd45ce886dd  0020-riscv-dts-sophgo-add-remoteproc-nodes-for-sg200x.patch
+8af539a3091fde9781bc52a9fd37dd28c17782fbbcf374c3aaf872014c1b076b33313cf9689a341a4f9f837e6b5ee6b93f2aaee62d2cc26bc2884b731cd33df4  0021-drivers-remoteproc-fix-C906L-probe-function.patch
+bf51151504479c4b52d24a6e53c56f452419b9337c0177f2160e9f48b4d810e6bf226a434a88149d12ee1a5edfdd210dc33d9187df1a10cf2e07f5756e2422d1  0022-usb-dwc2-gadget-honor-pullup-requests-in-core_connec.patch
+d0c2697ac4b636b563e4a7d461f8a4f50826a45691d3d6937fae2317a69ab65e3ad0a971ef59e18382628f00a48bed549ea02e758a4c1c412a8313e0c415bb4c  0023-usb-dwc2-drd-Sync-the-generic-PHY-mode-with-role-req.patch
+df33b2de6e40d7458de25510bc53399609c07233b7571c11d96ee69874fef54cb5d5c9f125b4df702ab9f860f89f7f6e6443591e0c4d8db50a4e6c9671911a5e  0024-usb-dwc2-Add-USB-DRD-support-on-CV1800-series-SoC.patch
+f9a64f31342661637c5f3379e17b93c7495ab97e72e41ae749a2dd9a21819a65195f9acc8366943a31e9edad1f9915a23a929a1dfec16e2a30c852a3b2c979e4  0025-riscv-dts-sophgo-Enable-USB-role-switch-on-Huashan-P.patch
+0ef60068e8ce5f65c8fae4f0bc32ca483366b9a1666543d1978af54994fc51bebe935301558c5e7fbab099c19f6c12abe0108a92a20ec7d8906ec62b0870e558  0026-riscv-dts-sophgo-Enable-USB-role-switch-on-Milk-V-Du.patch
+aa58663ba9d7856168b03cc53e3efecc57d8f93ad39c595b1b0dbf19f3b108e8a3a41fe2f2c73e29425709f0dc8acd744134b707ddf8edd1a21c9de7abfc6e4b  0027-riscv-dts-sophgo-dts-nodes-for-i2s-tdm-modules.patch
+ab3990c64a368ef9fe37fa17133263fb3f901f5e3a377addeb72f3a9d858eda65bb48d08658eb35f980ad9289bfcea388e8eb55f4c8bf8b67dd3beb4a84a1c3e  0028-riscv-dts-sophgo-enable-ethernet-nodes-on-sg200x-cv1.patch
+ddf0c100d41cf5d69e0d11ff2c4c9d12ab574060a858cd0ce63d263c3391ca52c4979b3a25bf114988805bcb17ed272a0d6396df08db56bb81825a89fc4ff4b6  0029-usb-dwc2-Disable-gadget-descriptor-DMA-for-Sophgo-CV.patch
+cccf3509d21e9ea6ab04ebcfd8b2989f636f96f7b4f9f3bd4833b385d5e8c8555b309bf68cf61f362698db86d7c7fbff1c984cd16545de178ccd97a9a0b156ec  0030-dt-bindings-nvmem-layouts-add-Sophgo-eFuse-FTSN-layo.patch
+336d06cc3a5fa197e3064e7dc866084ac5ba82614e541cb385f24da74a0debc503b8c1b14fecc1bff174e576031f61562ee2d91311053ecc098a19c25d9627e3  0031-nvmem-layouts-add-Sophgo-eFuse-FTSN-layout-driver.patch
+9ee8debc5627245f96859c6501adcd2de2699c5a4ba21c58337dcc7912be27b54507170e35ce587b0a811d9b7a12fdefe67a8272e8bab2179a40ac0b55179192  0032-riscv-dts-sophgo-derive-MAC-address-from-eFuse-FTSN-.patch
+e58b3d240030084f9e894a5370abdff7a7487eb40dbd82cc89240625f22ca40024fe70d4345e04da13a49b3cb2e234089787a1d0917ec9634901b2e6dd129566  sophgo.riscv64.config
+"
