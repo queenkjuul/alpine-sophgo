@@ -1,0 +1,29 @@
+{
+    "makefile.configureOnOpen": false,
+    "cSpell.words": [
+        "abuild",
+        "addgroup",
+        "aports",
+        "binfmt",
+        "cidata",
+        "diskless",
+        "distclean",
+        "doas",
+        "extlinux",
+        "genimage",
+        "licheervnano",
+        "milkv",
+        "MJPEG",
+        "patchsets",
+        "pinmux",
+        "Remoteproc",
+        "riscv",
+        "RNDIS",
+        "rootfs",
+        "runlevel",
+        "sophgo",
+        "swapfile",
+        "sysinit",
+        "userspace"
+    ]
+}

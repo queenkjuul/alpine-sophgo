@@ -1,0 +1,129 @@
+name: Build and Publish Alpine Repo (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      package: 
+        description: 'Package to build (optional)'
+        required: false
+        type: string
+  push:
+    branches: [published]
+    paths:
+      - 'packages/testing/**'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-riscv   # RISE native riscv64 runner
+    strategy:
+      matrix:
+        package:
+          - linux-sophgo
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write signing key
+        env:
+          PACKAGER_PRIVKEY: ${{ secrets.PACKAGER_PRIVKEY }}
+        run: |
+          echo "$PACKAGER_PRIVKEY" > /tmp/queenkjuul-alpine-sophgo.rsa
+          chmod 600 /tmp/queenkjuul-alpine-sophgo.rsa
+
+      - name: Build packages
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" \
+            -v /tmp/queenkjuul-alpine-sophgo.rsa:/tmp/queenkjuul-alpine-sophgo.rsa:ro \
+            -v "$PWD/queenkjuul-alpine-sophgo.rsa.pub:/etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub:ro" \
+            -w "/work/packages/testing/${{ matrix.package }}" \
+            -e PACKAGER_PRIVKEY=/tmp/queenkjuul-alpine-sophgo.rsa \
+            alpine:3.25 sh -c '
+              apk add --no-cache alpine-sdk
+              abuild -F -r
+            '
+
+      - name: Upload .apk artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.package }}
+          path: packages/testing/${{ matrix.package }}/*.apk
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all built APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: apk-*
+          path: incoming
+          merge-multiple: true
+
+      - name: Write signing private key
+        env:
+          APK_PRIVATE_KEY: ${{ secrets.PACKAGER_PRIVKEY }}
+        run: |
+          printf '%s' "$APK_PRIVATE_KEY" > /tmp/repo.rsa
+          chmod 600 /tmp/repo.rsa
+
+      - name: Assemble repository directory
+        run: |
+          mkdir -p repo/riscv64 repo/keys
+          cp incoming/*.apk repo/riscv64/
+          cp queenkjuul-alpine-sophgo.rsa.pub repo/keys/
+
+      - name: Generate APKINDEX inside Alpine container
+        run: |
+          docker run --rm \
+            -v "$PWD/repo/riscv64:/repo/riscv64" \
+            -v "$PWD/queenkjuul-alpine-sophgo.rsa.pub:/etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub:ro" \
+            -w /repo/riscv64 \
+            alpine:3.25 sh -c '
+              apk add --no-cache apk-tools
+              apk index -o APKINDEX.tar.gz *.apk
+            '
+
+      - name: Sign APKINDEX
+        run: |
+          docker run --rm \
+            -v "$PWD/repo/riscv64:/repo/riscv64" \
+            -v /tmp/repo.rsa:/tmp/queenkjuul-alpine-sophgo.rsa:ro \
+            -v "$PWD/queenkjuul-alpine-sophgo.rsa.pub:/etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub:ro" \
+            -w /repo/riscv64 \
+            alpine:3.25 sh -c '
+              apk add --no-cache abuild
+
+              # abuild-sign uses the public key filename to name the
+              # .SIGN.RSA.<keyname> file.
+              abuild-sign -k /tmp/queenkjuul-alpine-sophgo.rsa -p /etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub APKINDEX.tar.gz
+            '
+
+      - name: Verify signature file exists
+        run: |
+          test -f repo/riscv64/APKINDEX.tar.gz
+          test -f repo/riscv64/.SIGN.RSA.queenkjuul-alpine-sophgo.rsa.pub
+          ls -la repo/riscv64/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

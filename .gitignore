@@ -1,0 +1,10 @@
+/images
+/rootfs
+/build
+/linux
+/duo-pinmux
+/aic8800
+
+
+*.img
+.vscode-ctags
