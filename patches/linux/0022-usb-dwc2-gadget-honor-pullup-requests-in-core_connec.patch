@@ -1,4 +1,4 @@
-From 88de3f1078a96470e9d70468be598d2e976b03f8 Mon Sep 17 00:00:00 2001
+From 5bd0280f6f9375ea530910774f7dc0fd45e59c13 Mon Sep 17 00:00:00 2001
 From: Inochi Amaoto <inochiama@gmail.com>
 Date: Tue, 10 Nov 2026 15:06:22 +0800
 Subject: [PATCH 22/32] usb: dwc2: gadget: honor pullup requests in

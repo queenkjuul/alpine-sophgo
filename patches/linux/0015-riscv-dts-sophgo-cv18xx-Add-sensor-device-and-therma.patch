@@ -1,4 +1,4 @@
-From d8d3c8b3dfe1ee5ac50d8559f14a6178e9aa381e Mon Sep 17 00:00:00 2001
+From e3aaf3415702e946e7e82fec3b9f3f6068d703a3 Mon Sep 17 00:00:00 2001
 From: Haylen Chu <heylenay@4d2.org>
 Date: Mon, 14 Oct 2024 07:38:13 +0000
 Subject: [PATCH 15/32] riscv: dts: sophgo: cv18xx: Add sensor device and

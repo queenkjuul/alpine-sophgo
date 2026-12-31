@@ -1,4 +1,4 @@
-From 6973692ac89b9ce7f70f27a03cee1359a2dff603 Mon Sep 17 00:00:00 2001
+From 6ff8d81566689ea853a1ce5d553201e1e8de9a15 Mon Sep 17 00:00:00 2001
 From: Chen-Yu Yeh <chenyou910331@gmail.com>
 Date: Sat, 24 Oct 2026 19:52:20 +0800
 Subject: [PATCH 29/32] usb: dwc2: Disable gadget descriptor DMA for Sophgo

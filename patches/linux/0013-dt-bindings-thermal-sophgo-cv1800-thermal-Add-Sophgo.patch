@@ -1,4 +1,4 @@
-From 7cbb15d9cd6aa28653b60ac8c5cdd3c70b052a3f Mon Sep 17 00:00:00 2001
+From 3cfbd766e7d6f04916402381fb1edc5ee78a504a Mon Sep 17 00:00:00 2001
 From: Haylen Chu <heylenay@4d2.org>
 Date: Mon, 14 Oct 2024 07:38:11 +0000
 Subject: [PATCH 13/32] dt-bindings: thermal: sophgo,cv1800-thermal: Add Sophgo

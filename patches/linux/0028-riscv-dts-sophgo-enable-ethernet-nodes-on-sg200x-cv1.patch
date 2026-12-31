@@ -1,4 +1,4 @@
-From 7f21b03b209bb59e5ea9bdc1d172f552f7ac7208 Mon Sep 17 00:00:00 2001
+From 5f03bbfeb919a174bbaa0fd16860419fef63b4ee Mon Sep 17 00:00:00 2001
 From: queenkjuul <queenkjuul@pm.me>
 Date: Mon, 14 Dec 2026 10:55:54 -0600
 Subject: [PATCH 28/32] riscv: dts: sophgo: enable ethernet nodes on
@@ -27,10 +27,10 @@ index b45ffb834328..78498feafc76 100644
 +	status = "okay";
 +};
 diff --git a/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts b/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
-index ad1dd41611a3..2d7820f96990 100644
+index 86bb309fb053..09797f292747 100644
 --- a/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
 +++ b/arch/riscv/boot/dts/sophgo/sg2002-licheerv-nano-b.dts
-@@ -106,3 +106,11 @@ &efuse {
+@@ -117,3 +117,11 @@ &efuse {
  &watchdog {
  	status = "okay";
  };

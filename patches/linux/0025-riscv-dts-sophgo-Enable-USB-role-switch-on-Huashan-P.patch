@@ -1,4 +1,4 @@
-From 40cc8ed2e9ec92a6310b4dabf65eba62a029042b Mon Sep 17 00:00:00 2001
+From 6879d33da66dd7ed455d36d76d4f52cd28f08098 Mon Sep 17 00:00:00 2001
 From: Inochi Amaoto <inochiama@gmail.com>
 Date: Tue, 10 Nov 2026 15:06:25 +0800
 Subject: [PATCH 25/32] riscv: dts: sophgo: Enable USB role switch on Huashan

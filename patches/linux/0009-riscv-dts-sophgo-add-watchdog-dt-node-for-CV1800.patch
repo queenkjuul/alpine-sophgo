@@ -1,4 +1,4 @@
-From a85ed75036b8f16dc3acb7e463acc0e6d6b1646a Mon Sep 17 00:00:00 2001
+From 58c7ad7b7dfe9b896c980ca3240fe3e6472a2e70 Mon Sep 17 00:00:00 2001
 From: AnnanLiu <annan.liu.xdu@outlook.com>
 Date: Thu, 25 Jan 2024 17:46:40 +0800
 Subject: [PATCH 09/32] riscv: dts: sophgo: add watchdog dt node for CV1800
@@ -27,7 +27,7 @@ index 0c616f9a9cdc..f1bc60a0b0f6 100644
 +	status = "okay";
 +};
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
-index df71a09862a3..0d0e5eef37f9 100644
+index 2db781f363e3..5f2e5d892ab6 100644
 --- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 @@ -85,6 +85,21 @@ external_mdio: mdio@80 {

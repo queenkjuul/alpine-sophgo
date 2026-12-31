@@ -1,4 +1,4 @@
-From 9460494e5b2e35caca088012f99b474912f0384e Mon Sep 17 00:00:00 2001
+From 6c35c9f0a7ca9da6fa55c9678da966f00dd611ba Mon Sep 17 00:00:00 2001
 From: AnnanLiu <annan.liu.xdu@outlook.com>
 Date: Thu, 25 Jan 2024 17:46:23 +0800
 Subject: [PATCH 08/32] riscv: dts: sophgo: add timer dt node for CV1800
@@ -11,7 +11,7 @@ Signed-off-by: AnnanLiu <annan.liu.xdu@outlook.com>
  1 file changed, 73 insertions(+)
 
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
-index b9bc07a5bbb8..df71a09862a3 100644
+index 2b5f5f813c63..2db781f363e3 100644
 --- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 @@ -2,6 +2,7 @@
@@ -23,8 +23,8 @@ index b9bc07a5bbb8..df71a09862a3 100644
  
  #include <dt-bindings/clock/sophgo,cv1800.h>
 @@ -173,6 +174,78 @@ ephy_txitune: ephy-txitune@24 {
- 			};
-     };
+ 				};
+ 		};
  
 +		timer0: timer@30a0000 {
 +			compatible = "snps,dw-apb-timer";

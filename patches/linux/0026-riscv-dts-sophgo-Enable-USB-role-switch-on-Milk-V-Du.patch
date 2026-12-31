@@ -1,4 +1,4 @@
-From 6a08716075cd616a5e5abd778a2e026565d9dddb Mon Sep 17 00:00:00 2001
+From 9da83836d7fbc71db85d18660fd2ab85eb874f2c Mon Sep 17 00:00:00 2001
 From: queenkjuul <queenkjuul@pm.me>
 Date: Fri, 11 Dec 2026 12:09:32 +0000
 Subject: [PATCH 26/32] riscv: dts: sophgo: Enable USB role switch on Milk-V
@@ -26,10 +26,10 @@ index f1bc60a0b0f6..b45ffb834328 100644
  };
  
 diff --git a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
-index f45c556e1d48..ac9790c32a98 100644
+index 0346f8358c06..a9108703a81d 100644
 --- a/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
 +++ b/arch/riscv/boot/dts/sophgo/sg2000-milkv-duo-s.dts
-@@ -244,7 +244,9 @@ &uart4 {
+@@ -255,7 +255,9 @@ &uart4 {
  };
  
  &usb {

@@ -1,4 +1,4 @@
-From 9106724a278333fd06c0ff770bf6fff6965e88ed Mon Sep 17 00:00:00 2001
+From f80c462a4a8654885165adb42b390d3a7f8d0122 Mon Sep 17 00:00:00 2001
 From: Junhui Liu <junhui.liu@pigmoral.tech>
 Date: Mon, 28 Jul 2025 19:03:23 +0800
 Subject: [PATCH 17/32] dt-bindings: remoteproc: Add C906L rproc for Sophgo

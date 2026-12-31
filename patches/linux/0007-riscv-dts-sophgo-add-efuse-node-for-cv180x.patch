@@ -1,4 +1,4 @@
-From b445f24fa62cb4349ce6df3be11407df710be23b Mon Sep 17 00:00:00 2001
+From 041661a57d573dad7da9e7332f418f08135a2605 Mon Sep 17 00:00:00 2001
 From: queenkjuul <queenkjuul@pm.me>
 Date: Fri, 11 Dec 2026 22:46:03 +0000
 Subject: [PATCH 07/32] riscv: dts: sophgo: add efuse node for cv180x
@@ -24,25 +24,25 @@ index 0e6d79e6e3a4..0c616f9a9cdc 100644
 +	status = "okay";
 +};
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
-index d2ec70fd515e..b9bc07a5bbb8 100644
+index d2ec70fd515e..2b5f5f813c63 100644
 --- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 @@ -160,6 +160,19 @@ portd: gpio-controller@0 {
  			};
  		};
  
-+    efuse: efuse@3050000 {
-+			compatible = "sophgo,cv1800b-efuse";
-+			reg = <0x3050000 0x1000>;
-+			#address-cells = <1>;
-+			#size-cells = <1>;
-+			clocks = <&clk CLK_EFUSE>, <&clk CLK_APB_EFUSE>;
-+			read-only;
-+			status = "okay";
-+			ephy_txitune: ephy-txitune@24 {
-+					reg = <0x24 0x4>;
-+			};
-+    };
++		efuse: efuse@3050000 {
++				compatible = "sophgo,cv1800b-efuse";
++				reg = <0x3050000 0x1000>;
++				#address-cells = <1>;
++				#size-cells = <1>;
++				clocks = <&clk CLK_EFUSE>, <&clk CLK_APB_EFUSE>;
++				read-only;
++				status = "okay";
++				ephy_txitune: ephy-txitune@24 {
++						reg = <0x24 0x4>;
++				};
++		};
 +
  		saradc: adc@30f0000 {
  			compatible = "sophgo,cv1800b-saradc";

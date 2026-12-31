@@ -1,4 +1,4 @@
-From 947ea7cc6bb6ad54ef3d1bb3c08aba452761f7dc Mon Sep 17 00:00:00 2001
+From ae3238cb43667102567ba90d3f41a8167ff3403e Mon Sep 17 00:00:00 2001
 From: Haylen Chu <heylenay@4d2.org>
 Date: Mon, 14 Oct 2024 07:38:12 +0000
 Subject: [PATCH 14/32] thermal: cv1800: Add cv1800 thermal driver support

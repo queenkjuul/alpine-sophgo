@@ -1,4 +1,4 @@
-From 7a3c9776ba381f8b4efca5821c5790c78e665dc4 Mon Sep 17 00:00:00 2001
+From 654783877f2c5514b177fc4347fb9399968f03de Mon Sep 17 00:00:00 2001
 From: "Anton D. Stavinskii" <stavinsky@gmail.com>
 Date: Tue, 20 Jan 2026 23:06:08 +0400
 Subject: [PATCH 27/32] riscv: dts: sophgo: dts nodes for i2s tdm modules
@@ -79,7 +79,7 @@ index 000000000000..c3db34482b0e
 +#endif // _SOPHGO_CV18XX_DMAMUX
 \ No newline at end of file
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
-index 08bc2589a738..baccfb7f0d62 100644
+index eba4e8809e8f..7557d8eff2bb 100644
 --- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 @@ -9,6 +9,7 @@

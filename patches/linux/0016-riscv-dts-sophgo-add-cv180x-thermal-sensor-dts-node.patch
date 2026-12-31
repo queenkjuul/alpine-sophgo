@@ -1,4 +1,4 @@
-From 572f4c36c0d36e94fb3bb6ad723d850fcdfce83c Mon Sep 17 00:00:00 2001
+From 0ccb71eed71f592700f65a9d7ef308ea4ba3be85 Mon Sep 17 00:00:00 2001
 From: queenkjuul <queenkjuul@pm.me>
 Date: Wed, 18 Mar 2026 01:03:51 +0000
 Subject: [PATCH 16/32] riscv: dts: sophgo: add cv180x thermal sensor dts node
@@ -8,7 +8,7 @@ Subject: [PATCH 16/32] riscv: dts: sophgo: add cv180x thermal sensor dts node
  1 file changed, 8 insertions(+)
 
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
-index 1f0f4adaef30..8de751670969 100644
+index fb205525de97..a6c6fd42329a 100644
 --- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 @@ -301,6 +301,14 @@ timer7: timer@30a008c {

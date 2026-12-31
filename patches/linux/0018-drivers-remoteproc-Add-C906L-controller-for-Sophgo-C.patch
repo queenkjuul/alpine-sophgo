@@ -1,4 +1,4 @@
-From eaa59e9634c28fc3ef5a4e62c84e22e4c87d3dbf Mon Sep 17 00:00:00 2001
+From a30ea7ce1583a71b86365187a06da60d5c2997dc Mon Sep 17 00:00:00 2001
 From: Junhui Liu <junhui.liu@pigmoral.tech>
 Date: Mon, 28 Jul 2025 19:03:24 +0800
 Subject: [PATCH 18/32] drivers: remoteproc: Add C906L controller for Sophgo

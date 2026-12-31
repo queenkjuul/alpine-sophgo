@@ -1,4 +1,4 @@
-From b2698394cd2bb6d0eb5fefe66f95699ed8705dbf Mon Sep 17 00:00:00 2001
+From 25ca2c20a1285e6ad7555da7cde70ee260e9d8da Mon Sep 17 00:00:00 2001
 From: Inochi Amaoto <inochiama@gmail.com>
 Date: Tue, 10 Nov 2026 15:06:23 +0800
 Subject: [PATCH 23/32] usb: dwc2: drd: Sync the generic PHY mode with role

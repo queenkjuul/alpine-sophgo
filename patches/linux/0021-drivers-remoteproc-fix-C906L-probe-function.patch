@@ -1,4 +1,4 @@
-From f9ed00d469f6fee079b866c2718d72ab98e362bf Mon Sep 17 00:00:00 2001
+From 414439be8d0e7e51a58529f81e7700b7e1888887 Mon Sep 17 00:00:00 2001
 From: queenkjuul <queenkjuul@pm.me>
 Date: Sat, 25 Apr 2026 22:32:55 +0000
 Subject: [PATCH 21/32] drivers: remoteproc: fix C906L probe function

@@ -1,4 +1,4 @@
-From c5b06c7e405ed610d973ee1974a36664f68890d2 Mon Sep 17 00:00:00 2001
+From 35e3a9b30016ce2fed4fae0e8e61819b27c18715 Mon Sep 17 00:00:00 2001
 From: Inochi Amaoto <inochiama@gmail.com>
 Date: Tue, 10 Nov 2026 15:06:24 +0800
 Subject: [PATCH 24/32] usb: dwc2: Add USB DRD support on CV1800 series SoC

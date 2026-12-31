@@ -1,4 +1,4 @@
-From ec067adfd8babf609f5e9e81f64ec9b25e9c0ff2 Mon Sep 17 00:00:00 2001
+From 80abec295d2fe8ea9235080ee20dac4e79b585cf Mon Sep 17 00:00:00 2001
 From: Hiago De Franco <hfranco@baylibre.com>
 Date: Tue, 17 Nov 2026 09:57:13 -0300
 Subject: [PATCH 10/32] dt-bindings: pwm: sophgo: add PWM controller for

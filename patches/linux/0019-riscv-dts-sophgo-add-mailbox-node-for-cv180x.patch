@@ -1,4 +1,4 @@
-From 966fa565c4190cd6d8e972e0daa9fbe93a89f81d Mon Sep 17 00:00:00 2001
+From 622b38622a7e58e825deba22df02360521dc63e7 Mon Sep 17 00:00:00 2001
 From: queenkjuul <queenkjuul@pm.me>
 Date: Fri, 11 Dec 2026 22:46:20 +0000
 Subject: [PATCH 19/32] riscv: dts: sophgo: add mailbox node for cv180x
@@ -8,7 +8,7 @@ Subject: [PATCH 19/32] riscv: dts: sophgo: add mailbox node for cv180x
  1 file changed, 9 insertions(+)
 
 diff --git a/arch/riscv/boot/dts/sophgo/cv180x.dtsi b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
-index 8de751670969..08bc2589a738 100644
+index a6c6fd42329a..eba4e8809e8f 100644
 --- a/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 +++ b/arch/riscv/boot/dts/sophgo/cv180x.dtsi
 @@ -20,6 +20,15 @@ osc: oscillator {
