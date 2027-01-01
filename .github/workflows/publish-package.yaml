@@ -1,14 +1,14 @@
-name: Build and Publish Alpine Repo (riscv64)
+name: Build and Publish Package
 
 on:
   workflow_dispatch:
     inputs:
       package: 
-        description: 'Package to build (optional)'
-        required: false
+        description: 'Package to build'
+        required: true
         type: string
       run_id:
-        description: 'Run ID to download artifacts from (leave empty for normal build)'
+        description: 'Run ID to download artifacts from'
         required: false
         type: string
   push:
@@ -30,10 +30,10 @@ jobs:
   build:
     if: ${{ github.event.inputs.run_id == '' }}
     runs-on: ubuntu-24.04-riscv   # RISE native riscv64 runner
-    strategy:
-      matrix:
-        package:
-          - linux-sophgo
+    # strategy:
+    #   matrix:
+    #     package:
+    #       - linux-sophgo
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +50,7 @@ jobs:
             -v "$PWD:/work" \
             -v /tmp/queenkjuul-alpine-sophgo.rsa:/etc/apk/keys/queenkjuul-alpine-sophgo.rsa:ro \
             -v "$PWD/queenkjuul-alpine-sophgo.rsa.pub:/etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub:ro" \
-            -w "/work/packages/testing/${{ matrix.package }}" \
+            -w "/work/packages/testing/${{ github.event.inputs.package }}" \
             -e PACKAGER_PRIVKEY=/etc/apk/keys/queenkjuul-alpine-sophgo.rsa \
             alpine:3.25 sh -c '
               mkdir -p /work/repo
@@ -61,7 +61,7 @@ jobs:
       - name: Upload .apk artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: apk-${{ matrix.package }}
+          name: apk-${{ github.event.inputs.package }}
           path: repo/testing/riscv64/*
 
   publish:
@@ -91,11 +91,48 @@ jobs:
           printf '%s' "$APK_PRIVATE_KEY" > /tmp/repo.rsa
           chmod 600 /tmp/repo.rsa
 
-      - name: Assemble repository directory
+      - name: Prepare Repo
         run: |
-          mkdir -p repo/riscv64 repo/keys
-          cp incoming/*.apk repo/riscv64/
-          cp queenkjuul-alpine-sophgo.rsa.pub repo/keys/
+          docker run --rm \
+            -e "USER=$(id -u):$(id -g)" \
+            -v "$PWD:/work" \
+            -v "$PWD/queenkjuul-alpine-sophgo.rsa.pub:/etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub:ro" \
+            -w /work \
+            alpine:3.25 sh -c '
+              BASE="https://queenkjuul.github.io/alpine-sophgo/riscv64"
+
+              apk add --no-cache wget tar
+
+              mkdir -p repo/riscv64 repo/keys
+              cp incoming/*.apk repo/riscv64/
+              cp queenkjuul-alpine-sophgo.rsa.pub repo/keys/
+
+              cd repo/riscv64
+              
+              if ! wget -q "$BASE/APKINDEX.tar.gz" -O APKINDEX.tar.gz; then
+                echo "WARNING: Existing repo contents not found, proceeding anyway"
+                exit 0
+              fi
+
+              apk --repository /work/repo --arch riscv64 --from none search -v "*" \
+                | cut -d " " -f 1 \
+                | while read -r pkg; do
+                    if [ ! -f "$pkg" ]; then
+                      echo "fetching $pkg"
+                      wget -q "$BASE/$pkg.apk" -O "$pkg.apk"
+                    fi
+                  done
+
+              chown -R $USER /work/repo
+              chmod -R 777 /work/repo
+            '
+          cat <<EOF >style.html
+          <style>
+              :root {
+                  --accent: rgb(255, 0, 255);
+              }
+          </style>
+          EOF
 
       - name: Generate and sign APKINDEX
         run: |
@@ -110,9 +147,22 @@ jobs:
               abuild-sign -k /etc/apk/keys/queenkjuul-alpine-sophgo.rsa -p /etc/apk/keys/queenkjuul-alpine-sophgo.rsa.pub APKINDEX.tar.gz
             '
 
-      - name: Verify signature file exists
+      - name: Enumerate Repo
         run: |
+          ls -la
+          ls -la repo
           ls -la repo/riscv64/
+
+      - name: Generate HTML index
+        uses: davorg/readme-to-index@v1
+        with:
+          output: repo/README.html
+          extra_pandoc_args: -H style.html
+
+      - name: Generate directory indexes
+        uses: gacts/directory-listing@v1
+        with:
+          target: ./repo
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
